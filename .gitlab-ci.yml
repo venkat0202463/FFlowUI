@@ -1,0 +1,26 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  tags:
+    - docker
+
+  script:
+    - cd /home/ubuntu/flowtrack
+    - git fetch origin
+    - git reset --hard origin/main
+    - 'if [ ! -f Backend/.env ]; then echo "Missing Backend/.env on deploy host"; exit 1; fi'
+    - export VITE_ENCRYPTION_KEY=$( (grep '^ENCRYPTION_KEY=' Backend/.env || true) | head -n 1 | cut -d '=' -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//" )
+    - export FRONTEND_BASE=$( (grep '^FRONTEND_URL=' Backend/.env || true) | head -n 1 | cut -d '=' -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//" -e 's|/*$||' )
+    - 'if [ -z "$VITE_ENCRYPTION_KEY" ] || [ -z "$FRONTEND_BASE" ]; then echo "Missing ENCRYPTION_KEY or FRONTEND_URL in Backend/.env"; exit 1; fi'
+    - export VITE_API_URL="${FRONTEND_BASE}/api"
+    - export VITE_APP_URL="${FRONTEND_BASE}"
+    - docker compose build --pull backend
+    - docker compose build --pull frontend
+    - docker compose down
+    - docker compose up -d --remove-orphans
+    - docker image prune -f
+
+  only:
+    - main
