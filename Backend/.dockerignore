@@ -1,0 +1,13 @@
+target/
+.git/
+.gitignore
+*.log
+backend_log.txt
+debug_log.txt
+error_log*.txt
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.scannerwork/

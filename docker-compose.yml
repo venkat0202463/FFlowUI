@@ -1,0 +1,37 @@
+services:
+
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        - VITE_API_URL=${VITE_API_URL:-}
+        - VITE_APP_URL=${VITE_APP_URL:-}
+        - VITE_ENCRYPTION_KEY=${VITE_ENCRYPTION_KEY:-}
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - flowtrack-net
+    restart: always
+
+  backend:
+    build: ./Backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./Backend/.env
+    volumes:
+      - backend-uploads:/app/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - flowtrack-net
+    restart: always
+
+volumes:
+  backend-uploads:
+
+networks:
+  flowtrack-net:
+    driver: bridge
